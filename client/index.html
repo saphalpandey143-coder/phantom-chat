@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Phantom Chat</title>
+
+  <!-- PWA Meta -->
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Phantom" />
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       SCREEN 1: LOGIN
+  ═══════════════════════════════════════════════════ -->
+  <div id="screen-login" class="screen active">
+    <div class="login-bg">
+      <div class="grid-lines"></div>
+      <div class="particles" id="particles"></div>
+    </div>
+    <div class="login-container">
+      <div class="logo-wrap">
+        <div class="logo-icon">
+          <svg viewBox="0 0 60 60" fill="none">
+            <circle cx="30" cy="30" r="28" stroke="url(#g1)" stroke-width="1.5"/>
+            <path d="M20 22 Q30 16 40 22 L40 34 Q30 40 20 34 Z" fill="url(#g2)" opacity="0.8"/>
+            <circle cx="30" cy="28" r="4" fill="#00ffe5"/>
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="60" y2="60">
+                <stop offset="0%" stop-color="#00ffe5"/>
+                <stop offset="100%" stop-color="#bf00ff"/>
+              </linearGradient>
+              <linearGradient id="g2" x1="0" y1="0" x2="60" y2="60">
+                <stop offset="0%" stop-color="#00ffe5" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#bf00ff" stop-opacity="0.3"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1 class="logo-text">PHANTOM</h1>
+        <p class="logo-sub">Ephemeral · Private · Untraceable</p>
+      </div>
+
+      <div class="login-card">
+        <div class="card-glow"></div>
+        <p class="login-hint">Choose a temporary identity</p>
+        <div class="input-wrap">
+          <span class="input-icon">◈</span>
+          <input type="text" id="username-input" placeholder="Enter username..." maxlength="20" autocomplete="off" spellcheck="false" />
+        </div>
+        <div id="login-error" class="error-msg"></div>
+        <button id="join-btn" class="btn-primary">
+          <span>ENTER THE VOID</span>
+          <div class="btn-shine"></div>
+        </button>
+        <p class="login-note">⚡ No account. No history. No trace.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       SCREEN 2: DASHBOARD
+  ═══════════════════════════════════════════════════ -->
+  <div id="screen-dashboard" class="screen">
+    <div class="app-layout">
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="user-badge">
+            <div class="avatar-ring">
+              <span id="my-avatar-letter">?</span>
+            </div>
+            <div>
+              <div id="my-username-display" class="my-name">—</div>
+              <div class="status-dot-wrap"><span class="status-dot"></span><span>Online</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-tabs">
+          <button class="tab-btn active" data-tab="users">👥 Users</button>
+          <button class="tab-btn" data-tab="groups">🔮 Groups</button>
+        </div>
+
+        <!-- Users Tab -->
+        <div class="tab-content active" id="tab-users">
+          <div class="section-label">ONLINE NOW</div>
+          <ul id="user-list" class="user-list"></ul>
+        </div>
+
+        <!-- Groups Tab -->
+        <div class="tab-content" id="tab-groups">
+          <div class="section-label">GROUP ROOMS</div>
+          <div class="group-create">
+            <input type="text" id="group-name-input" placeholder="Room name..." maxlength="20" />
+            <button id="create-group-btn" class="btn-small">+</button>
+          </div>
+          <ul id="group-list" class="user-list"></ul>
+        </div>
+
+        <div class="sidebar-footer">
+          <button id="logout-btn" class="btn-logout">⊗ Disconnect</button>
+        </div>
+      </aside>
+
+      <!-- Main Area -->
+      <main class="main-area">
+        <div class="welcome-screen" id="welcome-screen">
+          <div class="welcome-icon">◈</div>
+          <h2>Select a contact or group</h2>
+          <p>Messages vanish on disconnect. No logs. No history.</p>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       SCREEN 3: CHAT (injected into main-area)
+  ═══════════════════════════════════════════════════ -->
+  <template id="chat-template">
+    <div class="chat-view" id="chat-view">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <div class="avatar-sm"><span class="chat-peer-letter"></span></div>
+          <div>
+            <div class="chat-peer-name"></div>
+            <div class="chat-peer-status">online</div>
+          </div>
+        </div>
+        <div class="chat-actions">
+          <button class="action-btn" id="audio-call-btn" title="Audio Call">📞</button>
+          <button class="action-btn" id="video-call-btn" title="Video Call">📹</button>
+        </div>
+      </div>
+      <div class="messages-area" id="messages-area">
+        <div class="msg-notice">🔒 End-to-end ephemeral. Messages disappear on disconnect.</div>
+      </div>
+      <div class="chat-input-bar">
+        <input type="text" id="msg-input" placeholder="Type a message..." autocomplete="off" />
+        <button id="send-btn" class="btn-send">➤</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- ═══════════════════════════════════════════════════
+       SCREEN 4: GROUP CHAT (injected into main-area)
+  ═══════════════════════════════════════════════════ -->
+  <template id="group-template">
+    <div class="chat-view" id="group-view">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <div class="avatar-sm group-avatar">🔮</div>
+          <div>
+            <div class="chat-peer-name group-room-name"></div>
+            <div class="group-members-display"></div>
+          </div>
+        </div>
+        <div class="chat-actions">
+          <button class="action-btn" id="group-call-btn" title="Group Call">📞</button>
+          <button class="action-btn" id="leave-group-btn" title="Leave Room">⊗</button>
+        </div>
+      </div>
+      <div class="messages-area" id="group-messages-area">
+        <div class="msg-notice">🔮 Group room — messages vanish when you leave.</div>
+      </div>
+      <div class="chat-input-bar">
+        <input type="text" id="group-msg-input" placeholder="Message the group..." autocomplete="off" />
+        <button id="group-send-btn" class="btn-send">➤</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- ═══════════════════════════════════════════════════
+       CALL OVERLAY
+  ═══════════════════════════════════════════════════ -->
+  <div id="call-overlay" class="call-overlay hidden">
+    <div class="call-bg-blur"></div>
+    <div class="call-container">
+      <div class="call-status-label" id="call-status-label">Calling...</div>
+      <div class="call-peer-name" id="call-peer-name">—</div>
+
+      <div class="video-grid" id="video-grid">
+        <div class="video-wrap">
+          <video id="remote-video" autoplay playsinline></video>
+          <div class="video-label">Remote</div>
+        </div>
+        <div class="video-wrap local-wrap">
+          <video id="local-video" autoplay playsinline muted></video>
+          <div class="video-label">You</div>
+        </div>
+      </div>
+
+      <div class="call-controls">
+        <button class="ctrl-btn" id="mute-btn" title="Mute">🎤</button>
+        <button class="ctrl-btn end-btn" id="end-call-btn" title="End Call">📵</button>
+        <button class="ctrl-btn" id="cam-btn" title="Toggle Camera">📷</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       INCOMING CALL TOAST
+  ═══════════════════════════════════════════════════ -->
+  <div id="incoming-call-toast" class="incoming-toast hidden">
+    <div class="toast-ring"></div>
+    <div class="toast-info">
+      <div class="toast-name" id="toast-caller-name">Unknown</div>
+      <div class="toast-type" id="toast-call-type">Video Call</div>
+    </div>
+    <div class="toast-actions">
+      <button id="accept-call-btn" class="toast-btn accept">✓</button>
+      <button id="reject-call-btn" class="toast-btn reject">✕</button>
+    </div>
+  </div>
+
+  <!-- Socket.IO -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
